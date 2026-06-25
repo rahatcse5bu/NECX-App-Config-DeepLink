@@ -53,7 +53,8 @@
             color: #cbd5e1;
         }
 
-        input[type=text] {
+        input[type=text],
+        select {
             width: 100%;
             background: #1e293b;
             color: white;
@@ -64,8 +65,17 @@
             outline: none;
         }
 
-        input[type=text]:focus {
+        input[type=text]:focus,
+        select:focus {
             border-color: #3b82f6;
+        }
+
+        .field {
+            margin-bottom: 16px;
+        }
+
+        .hidden {
+            display: none;
         }
 
         .row {
@@ -141,16 +151,27 @@
 
     <div class="card">
 
-        ```
         <div class="logo">NECX Dev Portal</div>
 
         <div class="subtitle">
             Configure local backend for mobile testing
         </div>
 
-        <label>API URL</label>
+        <div class="field">
+            <label>Environment</label>
 
-        <input id="api" type="text" placeholder="http://192.168.1.15:5000">
+            <select id="env">
+                <option value="local">Local</option>
+                <option value="staging">Staging</option>
+                <option value="production">Production</option>
+            </select>
+        </div>
+
+        <div id="apiField" class="field">
+            <label>API URL</label>
+
+            <input id="api" type="text" placeholder="http://192.168.1.15:5000">
+        </div>
 
         <div class="row">
             <span>Enable Inspector</span>
@@ -179,30 +200,49 @@
         </div>
 
         <div id="status" class="status"></div>
-        ```
 
     </div>
 
     <script>
 
+        const ENV_URLS = {
+            staging: 'https://necx-backend-v4.onrender.com',
+            production: 'https://necx-prod-proxy.eastus2.cloudapp.azure.com'
+        };
+
+        const envInput =
+            document.getElementById('env');
+
         const apiInput =
             document.getElementById('api');
+
+        const apiField =
+            document.getElementById('apiField');
 
         const inspectorInput =
             document.getElementById('inspector');
 
         function updateLink() {
 
+            const env = envInput.value;
+
+            // Local lets the user type an IP:port; staging/production
+            // use the fixed backend URLs.
+            apiField.classList.toggle('hidden', env !== 'local');
+
+            const apiValue =
+                env === 'local'
+                    ? apiInput.value.trim()
+                    : ENV_URLS[env];
+
             const api =
-                encodeURIComponent(
-                    apiInput.value.trim()
-                );
+                encodeURIComponent(apiValue);
 
             const inspector =
                 inspectorInput.checked;
 
             const url =
-                `necxapp://config?api=${api}&inspector=${inspector}`;
+                `necxapp://config?env=${env}&api=${api}&inspector=${inspector}`;
 
             document.getElementById('uriPreview')
                 .textContent = url;
@@ -223,6 +263,11 @@
                 .textContent =
                 'Deep link copied to clipboard';
         }
+
+        envInput.addEventListener(
+            'change',
+            updateLink
+        );
 
         apiInput.addEventListener(
             'input',
