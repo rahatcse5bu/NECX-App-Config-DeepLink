@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NECX Dev Portal</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: Inter, Arial, sans-serif;
+            background: #0f172a;
+            color: #fff;
+            padding: 24px;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 650px;
+            background: #111827;
+            border: 1px solid #1f2937;
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, .35);
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            margin-top: 8px;
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #cbd5e1;
+        }
+
+        input[type=text] {
+            width: 100%;
+            background: #1e293b;
+            color: white;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 14px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        input[type=text]:focus {
+            border-color: #3b82f6;
+        }
+
+        .row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        .switch {
+            width: 52px;
+            height: 28px;
+            cursor: pointer;
+        }
+
+        .preview {
+            margin-top: 24px;
+        }
+
+        .preview-box {
+            margin-top: 10px;
+            background: #0b1220;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 14px;
+            word-break: break-all;
+            color: #93c5fd;
+            font-size: 14px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .btn {
+            flex: 1;
+            text-decoration: none;
+            text-align: center;
+            padding: 14px;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+        .launch {
+            background: #2563eb;
+            color: white;
+        }
+
+        .launch:hover {
+            opacity: .9;
+        }
+
+        .copy {
+            background: #1f2937;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .status {
+            margin-top: 14px;
+            color: #22c55e;
+            font-size: 14px;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="card">
+
+        ```
+        <div class="logo">NECX Dev Portal</div>
+
+        <div class="subtitle">
+            Configure local backend for mobile testing
+        </div>
+
+        <label>API URL</label>
+
+        <input id="api" type="text" placeholder="http://192.168.1.15:5000">
+
+        <div class="row">
+            <span>Enable Inspector</span>
+
+            <input id="inspector" class="switch" type="checkbox">
+        </div>
+
+        <div class="preview">
+            <label>Generated Deep Link</label>
+
+            <div id="uriPreview" class="preview-box">
+                necxapp://config
+            </div>
+        </div>
+
+        <div class="actions">
+
+            <a id="launchBtn" class="btn launch" href="#">
+                Launch App
+            </a>
+
+            <button class="btn copy" onclick="copyLink()">
+                Copy Link
+            </button>
+
+        </div>
+
+        <div id="status" class="status"></div>
+        ```
+
+    </div>
+
+    <script>
+
+        const apiInput =
+            document.getElementById('api');
+
+        const inspectorInput =
+            document.getElementById('inspector');
+
+        function updateLink() {
+
+            const api =
+                encodeURIComponent(
+                    apiInput.value.trim()
+                );
+
+            const inspector =
+                inspectorInput.checked;
+
+            const url =
+                `necxapp://config?api=${api}&inspector=${inspector}`;
+
+            document.getElementById('uriPreview')
+                .textContent = url;
+
+            document.getElementById('launchBtn')
+                .href = url;
+        }
+
+        async function copyLink() {
+
+            const text =
+                document.getElementById('uriPreview')
+                    .textContent;
+
+            await navigator.clipboard.writeText(text);
+
+            document.getElementById('status')
+                .textContent =
+                'Deep link copied to clipboard';
+        }
+
+        apiInput.addEventListener(
+            'input',
+            updateLink
+        );
+
+        inspectorInput.addEventListener(
+            'change',
+            updateLink
+        );
+
+        updateLink();
+
+    </script>
+
+</body>
+
+</html>
